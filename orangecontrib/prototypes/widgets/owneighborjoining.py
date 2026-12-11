@@ -91,7 +91,6 @@ class OWNeighborJoining(widget.OWWidget):
 
     class Inputs:
         distances = Input("Distances", Orange.misc.DistMatrix)
-        data = Input("Data", Orange.data.Table)
         subset = Input("Data Subset", Orange.data.Table, explicit=True)
 
     class Outputs:
@@ -392,28 +391,6 @@ class OWNeighborJoining(widget.OWWidget):
                 row_items = getattr(matrix, "row_items", None)
                 if isinstance(row_items, Orange.data.Table) \
                         and not self._has_input_features(row_items):
-                    self.Error.no_numeric_features()
-                    return
-                self._set_valid_matrix(matrix)
-            except Exception as e:
-                self.Error.distance_computation_error(error=str(e))
-
-    @Inputs.data
-    def set_data(self, data):
-        self.Error.clear()
-        self.data = data
-        self.matrix = None
-        if data is not None:
-            try:
-                from Orange import distance
-                if not self._has_input_features(data):
-                    self.Error.no_numeric_features()
-                    return
-                if data.domain.has_continuous_attributes():
-                    matrix = distance.Euclidean(data, axis=1, impute=True)
-                elif data.domain.has_discrete_attributes():
-                    matrix = distance.Hamming(data, axis=1, impute=True)
-                else:
                     self.Error.no_numeric_features()
                     return
                 self._set_valid_matrix(matrix)

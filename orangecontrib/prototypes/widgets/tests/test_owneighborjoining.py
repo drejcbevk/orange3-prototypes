@@ -61,40 +61,6 @@ class TestOWNeighborJoining(WidgetTest, WidgetOutputsTestMixin):
         self.assertIsNotNone(self.get_output(self.widget.Outputs.selected_data))
         self.assertIsNotNone(self.get_output(self.widget.Outputs.annotated_data))
 
-    def test_data_input(self):
-        self.send_signal(self.widget.Inputs.data, self.data)
-        self.assertFalse(self.widget.Error.distance_computation_error.is_shown())
-        self.assertFalse(self.widget.Error.no_numeric_features.is_shown())
-        self.assertIsNotNone(self.widget.root)
-        self.assertIsNotNone(self.get_output(self.widget.Outputs.annotated_data))
-
-    def test_discrete_data_input(self):
-        domain = Domain([
-            DiscreteVariable("a", values=("x", "y")),
-            DiscreteVariable("b", values=("u", "v")),
-        ])
-        data = Table.from_numpy(domain, X=np.array([
-            [0, 0],
-            [0, 1],
-            [1, 0],
-            [1, 1],
-        ]))
-
-        self.send_signal(self.widget.Inputs.data, data)
-
-        self.assertFalse(self.widget.Error.no_numeric_features.is_shown())
-        self.assertIsNotNone(self.widget.root)
-
-    def test_no_input_features(self):
-        data = Table.from_numpy(Domain([], None), X=np.empty((3, 0)))
-
-        self.send_signal(self.widget.Inputs.data, data)
-
-        self.assertTrue(self.widget.Error.no_numeric_features.is_shown())
-        self.assertIsNone(self.widget.root)
-        self.assertIsNone(self.get_output(self.widget.Outputs.selected_data))
-        self.assertIsNone(self.get_output(self.widget.Outputs.annotated_data))
-
     def test_all_zero_inputs(self):
         d = Orange.misc.DistMatrix(np.zeros((10, 10)))
         self.send_signal(self.widget.Inputs.distances, d)
